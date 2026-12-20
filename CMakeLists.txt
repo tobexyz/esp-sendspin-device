@@ -1,0 +1,53 @@
+# Tests on the computer for the plain C++ parts of the device layer (the gesture, the strings of the Pairing card). The code that needs the Arduino core is built by the CI
+# of the firmwares that use the library.
+#   cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure
+cmake_minimum_required(VERSION 3.16)
+project(esp_sendspin_device_tests CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+add_compile_options(-Wall -Wextra -Wno-unused-parameter)
+
+# the core and the kit come from folders next to this one, or are fetched from GitHub (keep the commits the firmwares pin)
+set(ESP_SENDSPIN_CORE_DIR "" CACHE PATH "A checkout of esp-sendspin-core")
+set(ESP_SENDSPIN_CORE_TAG "86b33a5112a3b9704f4110aed91c1b9372f4a94b" CACHE STRING "The commit, branch or tag fetched when there is no checkout")
+set(ESP_DEVICE_KIT_DIR "" CACHE PATH "A checkout of esp-device-kit")
+set(ESP_DEVICE_KIT_TAG "feat/layers" CACHE STRING "The commit, branch or tag fetched when there is no checkout")
+include(FetchContent)
+if(NOT ESP_SENDSPIN_CORE_DIR AND EXISTS ${CMAKE_SOURCE_DIR}/../esp-sendspin-core/src/json.h)
+  set(ESP_SENDSPIN_CORE_DIR ${CMAKE_SOURCE_DIR}/../esp-sendspin-core)
+endif()
+if(NOT ESP_SENDSPIN_CORE_DIR)
+  FetchContent_Declare(core GIT_REPOSITORY https://github.com/tobexyz/esp-sendspin-core.git GIT_TAG ${ESP_SENDSPIN_CORE_TAG})
+  FetchContent_Populate(core)
+  set(ESP_SENDSPIN_CORE_DIR ${core_SOURCE_DIR})
+endif()
+if(NOT ESP_DEVICE_KIT_DIR AND EXISTS ${CMAKE_SOURCE_DIR}/../esp-device-kit/src/web_page.h)
+  set(ESP_DEVICE_KIT_DIR ${CMAKE_SOURCE_DIR}/../esp-device-kit)
+endif()
+if(NOT ESP_DEVICE_KIT_DIR)
+  FetchContent_Declare(kit GIT_REPOSITORY https://github.com/tobexyz/esp-device-kit.git GIT_TAG ${ESP_DEVICE_KIT_TAG})
+  FetchContent_Populate(kit)
+  set(ESP_DEVICE_KIT_DIR ${kit_SOURCE_DIR})
+endif()
+
+file(GLOB CORE_SRC ${ESP_SENDSPIN_CORE_DIR}/src/*.cpp)
+add_library(sendspin_core STATIC ${CORE_SRC})
+target_include_directories(sendspin_core PUBLIC ${ESP_SENDSPIN_CORE_DIR}/src)
+
+add_library(kit_pure STATIC ${ESP_DEVICE_KIT_DIR}/src/web_page.cpp)
+target_include_directories(kit_pure PUBLIC ${ESP_DEVICE_KIT_DIR}/src)
+
+add_library(device_pure STATIC ${CMAKE_SOURCE_DIR}/src/pairing_page.cpp)
+target_include_directories(device_pure PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(device_pure PUBLIC kit_pure sendspin_core)
+
+file(GLOB TEST_SRC ${CMAKE_SOURCE_DIR}/test/*.cpp)
+add_executable(unit_tests ${TEST_SRC})
+target_link_libraries(unit_tests device_pure)
+target_include_directories(unit_tests PRIVATE ${CMAKE_SOURCE_DIR}/test)
+
+enable_testing()
+add_test(NAME unit_tests COMMAND unit_tests)

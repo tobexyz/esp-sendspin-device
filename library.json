@@ -1,0 +1,20 @@
+{
+  "name": "esp-sendspin-device",
+  "version": "0.1.0",
+  "description": "What a firmware needs to be a Sendspin device on top of esp-device-kit: the identity, the pairing of a client (token, records, static code, pairing window) with its web card, the player sink with the sync controller.",
+  "keywords": "esp32, sendspin, pairing, audio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tobexyz/esp-sendspin-device.git"
+  },
+  "license": "GPL-3.0-or-later",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "dependencies": [
+    { "name": "esp-sendspin-core" },
+    { "name": "esp-device-kit" }
+  ],
+  "build": {
+    "flags": "-std=gnu++17"
+  }
+}
