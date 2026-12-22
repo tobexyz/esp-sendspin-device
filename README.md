@@ -8,6 +8,7 @@ What a firmware needs to be a **Sendspin device**, on top of [esp-device-kit](ht
   the **pairing window** and the BOOT-button gesture that opens it (`pairing_gesture`),
 - **`pairing_page`, `pairing_web`**: the Pairing card of the System tab, its script and its routes (`/api/pairing...`); a product adds them to its page (`PageParts::systemCards`, `extraScript`),
 - **`speaker_sink`**: the sink of the Sendspin player role (ring buffer in PSRAM and the sync controller) that feeds the kit's audio output,
+- **`link_rules`**: when a second server takes the place of the connection that a device serves (a silent one, or one that only watches and asks for no playback; a server that plays is never thrown out),
 - **`web_json`**: the two helpers that give the kit's string API an `sp::Json` face for the routes of a product.
 
 ```
